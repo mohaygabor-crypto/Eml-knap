@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>A kommunista diktatúrák áldozatainak emléknapja – Interaktív</title>
+  <meta name="description" content="Mobilbarát, hang nélküli interaktív felület történelmi dilemmákkal és rövid értelmezésekkel.">
+
+  <style>
+    :root{
+      --card:#161821; --text:#eaeff7; --muted:#b9c2d0;
+      --accent:#c94f4f; --accent-2:#4fc9a8; --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background:#0b0c11;              /* vész-háttér, amíg a GIF betölt */
+      line-height:1.55;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+    }
+
+    /* === Teljes képernyős GIF háttér (CSS background) === */
+    .bg-wrap{
+      position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+      background: #000 url("communism.gif") center / cover no-repeat fixed;
+      /* Ha mobilon a 'fixed' szaggat: vedd ki a 'fixed' szót a végéről */
+    }
+    .bg-overlay{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(0,0,0,.15), rgba(0,0,0,.35) 70%),
+        linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.40));
+      backdrop-filter: blur(1px);
+    }
+
+    /* Tartalom a háttér fölött */
+    .wrap{ position:relative; z-index:1; max-width:760px; margin:0 auto; padding:clamp(16px,3vw,28px) }
+
+    /* ===== Áttetsző („glass”) kártyák ===== */
+    header.hero{
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: rgba(10,12,18,0.25);
+      border: 1px solid rgba(255,255,255,.12);
+      margin-bottom: 18px;
+      backdrop-filter: blur(6px) saturate(1.05);
+    }
+    .hero-text{
+      padding: 18px clamp(16px,3vw,20px) 22px;
+      background: linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.38));
+    }
+    .card{
+      background: rgba(15,18,26,0.28);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(14px,3.2vw,20px);
+      margin-top: 18px;
+      backdrop-filter: blur(5px) saturate(1.05);
+    }
+
+    /* Tipográfia, gombok, rács */
+    h1{ font-size:clamp(22px,4.8vw,34px); line-height:1.15; margin:6px 0 10px }
+    .lead{ color:var(--muted); font-size:clamp(15px,3.6vw,18px); margin:0 0 8px }
+
+    .btn, button{
+      appearance:none; border:none; border-radius:12px;
+      padding:14px 16px; font-size:16px; font-weight:600;
+      color:#0d0f14; background:linear-gradient(180deg,#fff,#e9eef6);
+      box-shadow:0 4px 14px rgba(0,0,0,.25);
+      cursor:pointer; transition:transform .05s ease, filter .2s ease;
+      width:100%; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn:hover{ filter:brightness(1.02) }
+    .btn:active{ transform:translateY(1px) scale(.998) }
+    .btn.secondary{ background:linear-gradient(180deg,#2b2f3b,#222633); color:#e8eef8; border:1px solid rgba(255,255,255,.12) }
+
+    .grid{ display:grid; gap:12px; grid-template-columns:1fr }
+    .progress{ display:flex; align-items:center; gap:10px; margin-bottom:10px; color:var(--muted); font-size:14px }
+    .bar{ flex:1; height:10px; border-radius:999px; background:#0d1018; border:1px solid rgba(255,255,255,.12); overflow:hidden }
+    .bar>div{ height:100%; background:linear-gradient(90deg,var(--accent),#e07b7b); width:0%; transition:width .4s ease }
+
+    .q-title{ font-size:clamp(18px,4vw,22px); margin:8px 0 14px }
+    .opt{
+      background:#1a1d27cc; border:1px solid rgba(255,255,255,.18);
+      border-radius:12px; padding:12px 14px; color:var(--text);
+      text-align:left; display:flex; gap:10px; align-items:center; cursor:pointer;
+      transition: background .2s ease, border-color .2s ease, transform .03s ease;
+    }
+    .opt:hover{ background:#202331cc; border-color: rgba(255,255,255,.28)}
+    .opt:active{ transform: translateY(1px)}
+    .opt .bullet{ width:10px; height:10px; border-radius:50%; background:var(--accent-2); box-shadow:0 0 0 4px rgba(79,201,168,.12) }
+    .interp{ margin-top:12px; padding:12px 14px; background:#12151dcc; border-left:3px solid var(--accent); color:var(--muted); border-radius:10px }
+
+    .small{ font-size:13px; color:var(--muted) }
+    .context{
+      margin: 6px 0 10px;
+      padding: 10px 12px;
+      background: rgba(0,0,0,.22);
+      border-left: 3px solid var(--accent-2);
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Lábléc linkek – jól látható, kattintható gomb-linkek */
+    .footer-links{
+      display:grid; gap:12px; grid-template-columns:1fr;
+    }
+    .footer-links a.link{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:12px 14px; border-radius:12px;
+      background:linear-gradient(180deg,#2b2f3b,#222633);
+      color:#e8eef8; text-decoration:none;
+      border:1px solid rgba(255,255,255,.14);
+      transition:filter .2s ease, transform .05s ease;
+    }
+    .footer-links a.link:hover{ filter:brightness(1.06) }
+    .footer-links a.link:active{ transform:translateY(1px) }
+
+    .footnote{ margin-top:10px; font-size:12.5px; color:#9aa6b6 }
+
+    /* Hozzáférhetőség: ha a rendszer csökkentett mozgást kér, a háttér marad statikus sötét */
+    @media (prefers-reduced-motion: reduce){
+      .bg-wrap{
+        background: #000 url("communism.gif") center / cover no-repeat; /* 'fixed' nélkül */
+        filter: grayscale(100%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HÁTTÉR: CSS background + világos overlay -->
+  <div class="bg-wrap" aria-hidden="true">
+    <div class="bg-overlay"></div>
+  </div>
+
+  <!-- TARTALOM -->
+  <div class="wrap">
+    <header class="hero" role="banner">
+      <div class="hero-text">
+        <h1>A kommunista diktatúrák áldozatainak emléknapja</h1>
+        <p class="lead">
+          Magyarországon minden évben február 25-én emlékezünk azokra, akiket a kommunista diktatúra
+          üldözött, jogfosztott, internált vagy kivégzett. A hatalom gyakran a mindennapok szintjén
+          kényszerített választásra – megfigyelés, jelentések, lojalitási elvárások, cenzúra és
+          egzisztenciális nyomás közepette.
+        </p>
+      </div>
+    </header>
+
+    <!-- FELADAT BEVEZETŐ -->
+    <main class="card" id="app" role="main" aria-live="polite">
+      <div id="intro">
+        <p>
+          <strong>Ezen az interaktív felületen rövid, korabeli helyzeteket képzelsz el, és döntéseket hozol.
+          Minden kérdés után látsz egy rövid értelmezést – nincsen egyetlen „jó” válasz, a cél a megértés és az együttérzés.</strong>
+        </p>
+        <div style="height:8px"></div>
+        <button class="btn" id="startBtn">Kezdés</button>
+      </div>
+    </main>
+
+    <!-- Lezárás + források -->
+    <section class="card" id="sources" aria-label="További források és megemlékezés" style="display:none">
+      <h2 style="margin:6px 0 10px; font-size:20px">Lezárás • Emlékezés</h2>
+      <p>
+        A döntési helyzetek célja, hogy megmutassák: a diktatúrák hétköznapjai gyakran kényszerpályákat teremtettek.
+        Sokszor nem volt következmények nélküli választás. Emlékezzünk azokra, akik szenvedtek, és azokra is,
+        akik bátran kiálltak másokért.
+      </p>
+
+      <div class="footer-links" style="margin-top:8px">
+        <button class="btn secondary" id="restart">Újrakezdem</button>
+        <a class="link" href="https://terrorhaza.hu/" target="_blank" rel="noopener">Terror Háza Múzeum ↗</a>
+        <a class="link" href="https://www.neb.hu/" target="_blank" rel="noopener">Nemzeti Emlékezet Bizottsága ↗</a>
+        <a class="link" href="https://abtl.hu/" target="_blank" rel="noopener">Állambiztonsági Szolgálatok Történeti Levéltára ↗</a>
+      </div>
+    </section>
+
+    <footer class="footnote" style="text-align:center; padding:12px 4px">
+      Katedra Középiskola 2026.
+    </footer>
+  </div>
+
+  <script>
+    // ======= Tartalom: kérdések, opciók, értelmezések =======
+    const QUESTIONS = [
+      {
+        title: "1) Jelentened kell egy diáktársadról, aki viccet mesél a rendszerről. Mit teszel?",
+        options: [
+          "Jelentést írsz – félsz a következményektől, és magadat véded.",
+          "Nem jelentesz – vállalod a kockázatot a társadért.",
+          "Megpróbálod rávenni, hogy hagyja abba, és nem jelentesz."
+        ],
+        interpretation:
+          "A diktatúrák fenntartásának egyik eszköze az informátorhálózat volt. A megfigyelés légköre bizalmatlanságot szült, és a lojalitás jeleként várták a „jelentéseket”. Nincs kockázat nélküli út: a hallgatás, a jelzés és a köztes megoldások is hordoznak morális és személyes, sőt gyakran egzisztenciális következményeket."
+      },
+      {
+        title: "2) Felajánlják, hogy belépsz a KISZ-be: ez megkönnyíti az egyetemi felvételit. Mit lépsz?",
+        context:
+          "KISZ = Kommunista Ifjúsági Szövetség (1957–1989). Államszocialista ifjúsági tömegszervezet; a tagság gyakran előnyt jelentett a továbbtanulásnál.",
+        options: [
+          "Belépsz – pragmatikusan a továbbtanulási esélyeidért.",
+          "Nem lépsz be – az elveid fontosabbak a rövid távú előnynél.",
+          "Belépsz, de nem leszel aktív – csendes alkalmazkodás."
+        ],
+        interpretation:
+          "A társadalmi mobilitás sokszor lojalitási gesztusokhoz kötődött. A „beilleszkedés” előnyökkel járt, de önazonossági dilemmákat vetett fel. A rendszer a mindennapi döntéseken keresztül kényszerített alkalmazkodásra."
+      },
+      {
+        title: "3) A szomszédodat hajnalban elviszik. A felesége segítséget kér iratok elrejtéséhez. Mit teszel?",
+        options: [
+          "Segítesz – vállalod a kockázatot a szolidaritásért.",
+          "Nem segítesz – félted a családod biztonságát.",
+          "Segítséget ígérsz, de végül nem mersz lépni."
+        ],
+        interpretation:
+          "A kollektív félelem, a kiszolgáltatottság és a bizonytalanság a mindennapok része volt. A segítségnyújtás emberi tartásról szól, de a megtorlás veszélye valós. A döntések súlyát gyakran egzisztenciális kockázatok adták."
+      },
+      {
+        title: "4) Lehetőséged van tiltott könyvet (szamizdatot) olvasni. Mit teszel?",
+        options: [
+          "Elolvasod és továbbadod – fontosnak tartod az információ terjedését.",
+          "Elolvasod titokban – tudás, de minimális kockázatvállalás.",
+          "Nem fogadod el – félsz a következményektől."
+        ],
+        interpretation:
+          "A cenzúra a gondolkodás szabadságát korlátozta. A szamizdat a szellemi önrendelkezés formája volt, de birtoklása és terjesztése kockázattal járt. A kulturális ellenállás gyakran csendben, láthatatlanul történt."
+      },
+      {
+        title: "5) Behív egy tiszt „baráti beszélgetésre” egy tanárod nézeteiről. Mit mondasz?",
+        options: [
+          "Együttműködsz – reméled, így elkerülöd a bajt.",
+          "Kitérő válaszokat adsz – időt nyersz, csökkented a kárt.",
+          "Megtagadod – vállalod a konfrontáció kockázatát."
+        ],
+        interpretation:
+          "A „puha” nyomásgyakorlás a rendszer sajátossága volt: informális beszélgetések, burkolt fenyegetések. A hallgatás és a kitérés is stratégia lehetett, de a kiszolgáltatottság érzése megmaradt."
+      },
+      {
+        title: "6) A családod az emigrációt fontolgatja. Hogyan döntenétek?",
+        options: [
+          "Megpróbáltok disszidálni – szabadság keresése nagy kockázattal.",
+          "Maradtok – véditek, ami itthon biztos, remélve a változást.",
+          "Csak egyikőtök megy – kettészakadt család árán."
+        ],
+        interpretation:
+          "Az elvándorlás döntése a jövőt és a családot érintő, súlyos teher. A határátlépés kockázata, a bizonytalan egzisztencia és a kapcsolatvesztés mind a mérleg része volt."
+      }
+    ];
+
+    // ======= Állapot és megjelenítés =======
+    const appEl   = document.getElementById('app');
+    const introEl = document.getElementById('intro');
+    const sourcesEl = document.getElementById('sources');
+    const startBtn  = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restart');
+    const state = { i: 0, answers: [] };
+
+    function renderQuestion(){
+      const q = QUESTIONS[state.i];
+      const total = QUESTIONS.length;
+      const progressPct = Math.round(((state.i) / total) * 100);
+
+      appEl.innerHTML = `
+        <div class="progress" aria-label="Előrehaladás">
+          <div class="bar" aria-hidden="true"><div style="width:${progressPct}%"></div></div>
+          <div>${state.i+1} / ${total}</div>
+        </div>
+
+        <div class="q-title">${q.title}</div>
+
+        ${q.context ? `<div class="context"><strong>Háttér:</strong> ${q.context}</div>` : ''}
+
+        <div class="grid" role="listbox" aria-label="Válaszlehetőségek">
+          ${q.options.map((opt, idx) => `
+            <button class="opt" role="option" data-idx="${idx}">
+              <span class="bullet" aria-hidden="true"></span>
+              <span>${opt}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div id="interp" class="interp" style="display:none"></div>
+
+        <div style="height:10px"></div>
+        <button class="btn secondary" id="nextBtn" style="display:none">Tovább</button>
+      `;
+
+      appEl.querySelectorAll('.opt').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const choice = Number(btn.dataset.idx);
+          state.answers[state.i] = choice;
+
+          const interpEl = document.getElementById('interp');
+          interpEl.textContent = QUESTIONS[state.i].interpretation;
+          interpEl.style.display = 'block';
+
+          const nextBtn = document.getElementById('nextBtn');
+          nextBtn.style.display = 'inline-flex';
+          nextBtn.focus();
+        });
+      });
+
+      appEl.querySelector('#nextBtn').addEventListener('click', ()=>{
+        state.i++;
+        if (state.i < QUESTIONS.length){
+          renderQuestion();
+        } else {
+          renderSummary();
+        }
+      }, { once:true });
+    }
+
+    function renderSummary(){
+      appEl.innerHTML = `
+        <div class="progress" aria-label="Előrehaladás">
+          <div class="bar" aria-hidden="true"><div style="width:100%"></div></div>
+          <div>Kész</div>
+        </div>
+
+        <h2 style="margin:6px 0 10px; font-size:20px">Összegzés</h2>
+        <p>
+          Köszönjük a részvételed. Talán észrevetted: nem voltak „tökéletes” válaszok.
+          A diktatúrák világa gyakran kényszerpályákat hozott létre, ahol minden döntésnek ára volt –
+          mégis, az emberség és a szolidaritás apró cselekedetekben is megmutatkozhatott.
+        </p>
+
+        <details style="margin-top:8px">
+          <summary class="small">Saját választásaid (csak itt, a készülékeden látszanak)</summary>
+          <ol style="margin-top:6px">
+            ${QUESTIONS.map((q, i)=>{
+              const choiceIdx = state.answers[i];
+              const choiceText = q.options[choiceIdx] ?? "—";
+              return `<li style="margin:6px 0"><strong>${q.title}</strong><br><span class="small">${choiceText}</span></li>`;
+            }).join("")}
+          </ol>
+        </details>
+
+        <div style="height:12px"></div>
+        <button class="btn" id="toSources">Tovább a lezáráshoz</button>
+      `;
+
+      document.getElementById('toSources').addEventListener('click', ()=>{
+        sourcesEl.style.display = 'block';
+        sourcesEl.scrollIntoView({behavior:'smooth', block:'start'});
+      }, { once:true });
+    }
+
+    // Indítás
+    startBtn?.addEventListener('click', ()=>{
+      introEl.style.display = 'none';
+      renderQuestion();
+    });
+
+    // Újrakezdés – mindent visszaállít
+    restartBtn?.addEventListener('click', ()=>{
+      state.i = 0;
+      state.answers = [];
+      sourcesEl.style.display = 'none';
+      appEl.innerHTML = `
+        <div id="intro">
+          <p><strong>Ezen az interaktív felületen rövid, korabeli helyzeteket képzelsz el, és döntéseket hozol.
+          Minden kérdés után látsz egy rövid értelmezést – nincsen egyetlen „jó” válasz, a cél a megértés és az együttérzés.</strong></p>
+          <div style="height:8px"></div>
+          <button class="btn" id="startBtn">Kezdés</button>
+        </div>
+      `;
+      document.getElementById('startBtn').addEventListener('click', ()=>{
+        document.getElementById('intro').style.display = 'none';
+        renderQuestion();
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+
+  <!-- ===== Felülíró blokk – biztos, hogy látszódjon a GIF és áttetszők a kártyák ===== -->
+  <style>
+    .bg-overlay{
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(0,0,0,.15), rgba(0,0,0,.35) 70%) !important,
+        linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.40)) !important;
+      backdrop-filter: blur(1px) !important;
+    }
+    .wrap header.hero,
+    .wrap .card {
+      background: rgba(15,18,26,0.28) !important;
+      border: 1px solid rgba(255,255,255,.12) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35)xt{
+      background: linear-gradient(180deg, rgba(0,0,0,.20), rgba(0,0,0,.38)) !important;
+    }
+  </style>
+</body>
+</html>
